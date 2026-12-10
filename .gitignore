@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.gguf
+*.log
+*.db
+*.sqlite
+.pytest_cache/
+.ruff_cache/
+.idea/
+data/real/
+tenants/*/secrets/
