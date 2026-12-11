@@ -22,8 +22,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
-from raeasy_core.events import Event, EventType, new_event
-from raeasy_core.settings import load_settings
+from raeasy.contracts import Event, EventType, new_event
+from raeasy.settings import load_settings
 
 FIRST_NAMES = [
     "John", "Mary", "Peter", "Grace", "James", "Faith", "David", "Esther",

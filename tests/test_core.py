@@ -3,9 +3,9 @@
 import dataclasses
 import unittest
 
-from raeasy_core.events import Event, EventType, new_event
-from raeasy_core.settings import Settings, load_settings
-from raeasy_core.synthetic import generate_events
+from raeasy.contracts import Event, EventType, new_event
+from raeasy.settings import Settings, load_settings
+from raeasy.synthetic import generate_events
 
 
 class SettingsTests(unittest.TestCase):
