@@ -5,4 +5,66 @@ any model sees it, and recording what each AI call costs.
 
 Status: early build. Nothing here is production-ready yet.
 
+All figures below were measured on synthetic data. They are not client results.
+
+## What it does
+
+- Masks structured identifiers (emails, phone numbers, national ID numbers,
+  cards, IBANs, dates of birth given with a cue) before any model runs.
+- Extracts six fields from a sales call transcript with a local model.
+- Records tokens and seconds per task in a JSONL log, with Decimal arithmetic.
+- Exposes this as one HTTP endpoint that writes to a mock CRM file.
+
+## Install
+
+Python 3.10 or newer. From the repo root, in a virtual environment:
+
+    pip install -e ".[api,dev]"
+
+The core uses only the standard library. The `api` extra adds FastAPI and
+uvicorn. The `dev` extra adds httpx, which the endpoint tests need.
+
+## Run the tests
+
+    python -m pytest -q
+
+## Run the endpoint
+
+Start Ollama first (`ollama serve`) with the model in `RAEASY_MODEL`
+(default `llama3.2:3b`). Then, bound to localhost only:
+
+    python -c "import uvicorn; from raeasy.api import create_app; uvicorn.run(create_app(), host='127.0.0.1', port=8000)"
+
+`POST /events` takes one `message.received` event whose `payload.text` is the
+transcript. The text is redacted first. Only the redacted text reaches the
+model. The response holds `message.scrubbed`, `agent.responded` and
+`metric.recorded` events. The extracted fields go to `data/crm/mock_crm.jsonl`
+and the timing record to `data/metering/api_log.jsonl`. Both are git-ignored.
+
+Set `RAEASY_HARDWARE_LABEL` before any run whose timings you intend to quote.
+`RAEASY_HOURLY_RATE` defaults to 0, so cost is recorded as 0 until you set a
+rate.
+
+## Evidence
+
+Dated reports are in `docs/evidence/`. Each records the git commit, dataset
+hash, hardware label and test results behind its numbers.
+
+## Measured results and limits
+
+- Structured identifiers: on a held-out set of 200 synthetic calls, no
+  structured label survived redaction (0 survivors across 200 emails, 99
+  phone numbers, 21 spoken phone numbers, 27 SSNs, 27 National Insurance
+  numbers, 13 cards, 39 IBANs and 27 dates of birth). Zero survivors is not a
+  zero rate: with 13 cards, the true rate could still be up to about 20%.
+- Field extraction: 161 of 200 calls had all six fields correct (80.5%) on
+  that held-out set. The prompt was tuned on a separate 50-call set, where it
+  scored 90%, so 80.5% is the figure to use.
+- Names are not reliably masked. They are caught only after a cue phrase such
+  as "this is" or "I am". On the held-out set, 29.8% of names survived. Most
+  wrong extractions in that run were a colleague's name returned as the
+  answer.
+- The data is template-based and synthetic. Real calls will differ.
+- No compliance claim is made, including for GDPR or HIPAA.
+
 License: Apache 2.0
