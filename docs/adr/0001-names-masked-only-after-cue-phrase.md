@@ -84,9 +84,12 @@ call in the dataset labels. That match is strict, so it cannot overcount.
 - Projection, not a measurement: if names were masked and nothing else
   changed, the ceiling on this set would be 196 of 200 (98.0%). Masking
   changes the text, so the model could answer differently.
-- The classification script was run from a temporary file and is not yet in
-  the repository. Until it is committed, the 37-of-39 figure cannot be
-  re-run from the repo.
+- The 37-of-39 figure is computed by scripts/classify_misses.py from the logged
+  wrong answers of the run (docs/evidence/heldout-200-rerun-console.txt), with no
+  model involved. Its output is docs/evidence/name-miss-classification-heldout-200.txt.
+- A full second run of the 200 calls reproduced the first exactly: 161 of 200 all
+  six correct, with 0 tasks changing result and 0 field results differing. The
+  log is data/metering/accuracy_heldout_rerun.jsonl.
 
 ## Consequences
 
@@ -94,6 +97,6 @@ call in the dataset labels. That match is strict, so it cannot overcount.
   counts. Names cannot be described as masked.
 - Field extraction should not be offered as an accurate service without
   either a name fix or a human review step.
-- Next: commit the classification script, then run the Presidio comparison
+- Next: run the Presidio comparison
   against the 38 wrong answers (32 role, 6 competitor) and report whether it
   closes the gap. Install it inside the project virtual environment only.

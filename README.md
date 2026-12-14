@@ -64,6 +64,8 @@ hash, hardware label and test results behind its numbers.
   as "this is" or "I am". On the held-out set, 29.8% of names survived. Most
   wrong extractions in that run were a colleague's name returned as the
   answer.
+- A second full run of the 200 calls reproduced 161 of 200 exactly, with no task
+  changing result.
 - The data is template-based and synthetic. Real calls will differ.
 - No compliance claim is made, including for GDPR or HIPAA.
 
