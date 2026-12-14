@@ -45,6 +45,21 @@ Set `RAEASY_HARDWARE_LABEL` before any run whose timings you intend to quote.
 `RAEASY_HOURLY_RATE` defaults to 0, so cost is recorded as 0 until you set a
 rate.
 
+## Redact a folder of files
+
+Masks every .txt file in a folder, writes the masked copies to an output folder,
+and writes report.md there:
+
+    python -m raeasy.report INPUT_DIR OUTPUT_DIR --synthetic
+
+Pass --synthetic only when the files are synthetic. The report lists the limits,
+a per-file table (items masked per label and redaction seconds) and the masked
+text of each file (the first 3000 characters by default), so you can check what
+was removed and what was not. Original text stays out of the report unless you
+pass --show-original. The flag --delete-inputs removes the input files after the
+output and report are written, and removes nothing if any file failed. See
+docs/handling-input-files.md.
+
 ## Evidence
 
 Dated reports are in `docs/evidence/`. Each records the git commit, dataset
