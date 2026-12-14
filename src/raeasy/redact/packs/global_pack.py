@@ -117,6 +117,12 @@ _NAME = (
 )
 
 
+_DIGIT_WORD = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
+_SPOKEN_PHONE = (
+    r"(?i:\b" + _DIGIT_WORD + r"(?:[\s,-]+" + _DIGIT_WORD + r"){6,16}\b)"
+)
+
+
 def global_pack() -> List[RegexRecognizer]:
     return [
         RegexRecognizer("EMAIL", _EMAIL),
@@ -126,6 +132,7 @@ def global_pack() -> List[RegexRecognizer]:
         RegexRecognizer("CARD", _CARD, validator=_card_ok),
         RegexRecognizer("IBAN", _IBAN, validator=_iban_ok),
         RegexRecognizer("PHONE", _PHONE, validator=_phone_ok),
+        RegexRecognizer("PHONE", _SPOKEN_PHONE),
         RegexRecognizer("DATE_OF_BIRTH", _DOB, group=1),
         RegexRecognizer("PERSON", _NAME, group=1, validator=_name_ok),
     ]

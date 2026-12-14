@@ -3,6 +3,9 @@
 The engine knows nothing about countries or formats. Recognizers do.
 It collects matches, resolves overlaps, swaps in placeholders and keeps
 only counts, never the original values.
+
+Name propagation: when a label listed in `propagate` is found once, every
+later mention of the same value, or of any word inside it, is masked too.
 """
 
 from __future__ import annotations
@@ -12,6 +15,8 @@ from dataclasses import dataclass
 from typing import Callable, Dict, Iterable, List, Optional, Protocol, Sequence
 
 from raeasy.contracts import Event, EventType, new_event
+
+_TITLES = {"dr", "mr", "mrs", "ms", "mx", "prof"}
 
 
 @dataclass(frozen=True)
@@ -56,26 +61,58 @@ class RedactionResult:
     counts: Dict[str, int]
 
 
+def _resolve(spans: List[Match]) -> List[Match]:
+    # Earliest start first, longest first when two start together.
+    # sort is stable, so earlier entries win exact ties.
+    ordered = sorted(spans, key=lambda m: (m.start, -(m.end - m.start)))
+    kept: List[Match] = []
+    last_end = -1
+    for span in ordered:
+        if span.start >= last_end:
+            kept.append(span)
+            last_end = span.end
+    return kept
+
+
 class Engine:
     """Runs recognizers in order. When two matches tie, the earlier recognizer wins."""
 
-    def __init__(self, recognizers: Sequence[Recognizer]) -> None:
+    def __init__(
+        self,
+        recognizers: Sequence[Recognizer],
+        propagate: Sequence[str] = ("PERSON",),
+    ) -> None:
         self._recognizers = tuple(recognizers)
+        self._propagate = frozenset(propagate)
+
+    def _aliases(self, text: str, kept: List[Match]) -> List[Match]:
+        values = set()
+        for span in kept:
+            if span.label not in self._propagate:
+                continue
+            value = text[span.start:span.end].strip()
+            if value:
+                values.add((span.label, value))
+            for token in value.split():
+                word = token.strip(".,;:")
+                if len(word) >= 3 and word.lower() not in _TITLES:
+                    values.add((span.label, word))
+        extra: List[Match] = []
+        for label, value in values:
+            pattern = re.compile(r"(?<!\w)" + re.escape(value) + r"(?!\w)")
+            for found in pattern.finditer(text):
+                extra.append(Match(found.start(), found.end(), label))
+        return extra
 
     def redact(self, text: str) -> RedactionResult:
         spans: List[Match] = []
         for recognizer in self._recognizers:
             spans.extend(recognizer.find(text))
-        # Earliest start first, longest first when two start together.
-        # sort is stable, so recognizer order breaks exact ties.
-        spans.sort(key=lambda m: (m.start, -(m.end - m.start)))
+        kept = _resolve(spans)
 
-        kept: List[Match] = []
-        last_end = -1
-        for span in spans:
-            if span.start >= last_end:
-                kept.append(span)
-                last_end = span.end
+        extra = self._aliases(text, kept)
+        if extra:
+            kept = _resolve(kept + extra)
 
         counts: Dict[str, int] = {}
         parts: List[str] = []
