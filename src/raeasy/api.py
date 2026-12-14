@@ -33,6 +33,7 @@ STEPS = ["demo", "involve_finance", "quote", "sample_run"]
 
 _MILLI = Decimal("0.001")
 _CURRENCY = "USD"
+_MAX_REDACT_CHARS = 100000
 
 
 def _append_line(path: Path, data: Dict[str, Any]) -> None:
@@ -51,6 +52,24 @@ def create_app(
 ) -> FastAPI:
     config = settings or load_settings()
     app = FastAPI(title="raeasy-core")
+
+    @app.post("/redact")
+    def redact(body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:
+        """Mask structured identifiers in one text. No model, nothing stored.
+
+        Limit: person names are masked only after a cue phrase such as
+        "this is" or "I am". Other mentions of a name can pass through.
+        """
+        text = body.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise HTTPException(status_code=422, detail="text must be a non-empty string")
+        if len(text) > _MAX_REDACT_CHARS:
+            raise HTTPException(status_code=422, detail="text is too long")
+        begin = time.perf_counter()
+        result = redact_text(text)
+        seconds = Decimal(str(time.perf_counter() - begin)).quantize(
+            Decimal("0.0001"), ROUND_HALF_UP)
+        return {"text": result.text, "counts": dict(result.counts), "seconds": str(seconds)}
 
     @app.post("/events")
     def receive(body: Dict[str, Any] = Body(...)) -> Dict[str, Any]:

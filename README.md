@@ -60,6 +60,12 @@ pass --show-original. The flag --delete-inputs removes the input files after the
 output and report are written, and removes nothing if any file failed. See
 docs/handling-input-files.md.
 
+## Redaction API
+
+POST /redact takes {"text": "..."} and returns the masked text, the items
+masked per label and the redaction seconds. It calls no model and stores nothing.
+Person names are masked only after a cue phrase such as "this is" or "I am".
+
 ## Evidence
 
 Dated reports are in `docs/evidence/`. Each records the git commit, dataset
