@@ -88,14 +88,36 @@ def categories_from(payloads: Sequence[dict], field: str) -> List[str]:
     return sorted(found)
 
 
-def build_prompt(pains: Sequence[str], steps: Sequence[str]) -> str:
+CATEGORY_HINTS = {
+    "data_privacy": "the buyer cannot send customer calls to outside or public AI tools because of legal or privacy rules",
+    "deal_visibility": "managers lack visibility into why deals slip or stall",
+    "manual_crm_entry": "reps type call notes into the CRM by hand",
+    "seat_cost": "per seat pricing is too expensive for how little the tool is used",
+    "demo": "the rep will book a product demo",
+    "involve_finance": "someone from finance will be brought into the next conversation",
+    "quote": "the rep will send a price quote",
+    "sample_run": "the rep will run a trial on a few sample transcripts",
+}
+
+
+def _describe(values: Sequence[str], hints: Dict[str, str]) -> str:
+    parts = []
+    for value in values:
+        hint = hints.get(value)
+        parts.append(value + " (" + hint + ")" if hint else value)
+    return "; ".join(parts)
+
+
+def build_prompt(pains: Sequence[str], steps: Sequence[str],
+                 hints: Optional[Dict[str, str]] = None) -> str:
+    hints = CATEGORY_HINTS if hints is None else hints
     return (
         "Extract these fields from the sales call transcript below and answer with "
         "one JSON object using exactly these keys: pain, competitor, "
         "decision_maker_role, budget_amount, budget_currency, next_step.\n"
         "Rules:\n"
-        "- pain must be exactly one of: " + ", ".join(pains) + "\n"
-        "- next_step must be exactly one of: " + ", ".join(steps) + "\n"
+        "- pain must be exactly one of: " + _describe(pains, hints) + "\n"
+        "- next_step must be exactly one of: " + _describe(steps, hints) + "\n"
         "- competitor is the product name as stated in the call.\n"
         "- decision_maker_role is the job title of the person who signs off.\n"
         "- budget_amount is digits only, with no currency symbol or commas.\n"
