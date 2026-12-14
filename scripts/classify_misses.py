@@ -1,23 +1,23 @@
-"""Re-run the failing tasks of an accuracy log and classify each wrong answer.
+"""Classify the wrong answers of a held-out accuracy run, no model needed.
 
-A wrong answer counts as "person name" when it matches a name listed for that
-call in the dataset labels. Needs `ollama serve` running. Synthetic data only.
+Reads the miss list from the console file of the run and checks each wrong
+role or competitor answer against the dataset's own name labels.
+Synthetic data only.
 
-Usage (from the repo root):
+Usage (repo root):
     PYTHONPATH=src python scripts/classify_misses.py
 """
 
 import argparse
+import ast
 import hashlib
-import json
+import re
 import subprocess
 from pathlib import Path
 
-from raeasy.accuracy import build_prompt, categories_from, score_fields
 from raeasy.leakcheck import read_payloads
-from raeasy.meter import generate, parse_fields
-from raeasy.redact import redact_text
-from raeasy.settings import load_settings
+
+PATTERN = re.compile(r"^  task-(\d+) (\w+): expected (.+), got (.+)$")
 
 
 def git_commit() -> str:
@@ -34,65 +34,44 @@ def git_commit() -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="data/synthetic/revops_calls_200_seed7.jsonl")
-    parser.add_argument("--log", default="data/metering/accuracy_heldout.jsonl")
+    parser.add_argument("--console", default="docs/evidence/heldout-200-rerun-console.txt")
     parser.add_argument("--out", default="docs/evidence/name-miss-classification-heldout-200.txt")
     args = parser.parse_args()
 
     data_path = Path(args.data)
     payloads = read_payloads(data_path)
-    prompt = build_prompt(categories_from(payloads, "pain"), categories_from(payloads, "next_step"))
-    settings = load_settings()
-
-    failing = []
-    for line in Path(args.log).read_text(encoding="utf-8").splitlines():
-        rec = json.loads(line)
-        if not all(rec["scores"].values()):
-            failing.append(int(rec["task_id"].split("-")[1]))
+    tally = {}
+    failing = set()
+    name_tasks = set()
+    for line in Path(args.console).read_text(encoding="utf-8").splitlines():
+        m = PATTERN.match(line)
+        if not m:
+            continue
+        n, field, got = int(m[1]), m[2], ast.literal_eval(m[4])
+        failing.add(n)
+        names = set()
+        for full in payloads[n - 1]["labels"]["name"] + payloads[n - 1]["labels"]["first_name"]:
+            names.add(full.lower())
+            names.update(full.lower().split())
+        kind = "person name" if got is not None and str(got).lower() in names else "other"
+        if kind == "person name":
+            name_tasks.add(n)
+        tally[(field, kind)] = tally.get((field, kind), 0) + 1
 
     lines = [
         "Name-miss classification (synthetic data only)",
         "Git commit: " + git_commit(),
-        "Model: " + settings.model,
         "Dataset: " + str(data_path) + ", " + str(len(payloads)) + " calls",
         "Dataset sha256: " + hashlib.sha256(data_path.read_bytes()).hexdigest(),
-        "Accuracy log: " + args.log,
-        "Failing tasks in original run: " + str(len(failing)),
+        "Miss list: " + args.console,
+        "Method: reads the logged wrong answers; no model is run.",
         "",
     ]
-    tally = {}
-    passed_now = 0
-    name_tasks = set()
-    for n in failing:
-        p = payloads[n - 1]
-        response = generate(settings, prompt + redact_text(p["text"]).text, 300)
-        actual = parse_fields(response.get("response", ""))
-        scores = score_fields(p["expected"], actual)
-        if all(scores.values()):
-            passed_now += 1
-            lines.append("task %d: passes on re-run" % n)
-            continue
-        names = set()
-        for full in p["labels"]["name"] + p["labels"]["first_name"]:
-            names.add(full.lower())
-            names.update(full.lower().split())
-        for field, ok in scores.items():
-            if ok:
-                continue
-            got = None if actual is None else actual.get(field)
-            is_name = got is not None and str(got).lower() in names
-            kind = "person name" if is_name else "other"
-            if is_name:
-                name_tasks.add(n)
-            tally[(field, kind)] = tally.get((field, kind), 0) + 1
-            lines.append("task %d %s: expected %r, got %r [%s]"
-                         % (n, field, p["expected"][field], got, kind))
-
-    lines += ["", "Passed on re-run: " + str(passed_now)]
     for (field, kind), count in sorted(tally.items()):
         lines.append("%-22s %-12s %d" % (field, kind, count))
+    lines.append("Failing tasks: %d" % len(failing))
     lines.append("Tasks with at least one person-name wrong answer: %d of %d failing"
                  % (len(name_tasks), len(failing)))
-
     text = "\n".join(lines) + "\n"
     print(text)
     out = Path(args.out)

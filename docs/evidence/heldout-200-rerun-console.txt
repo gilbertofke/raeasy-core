@@ -1,0 +1,254 @@
+warming up the model (not logged)...
+task 1: 7.221 s, all_six=True
+task 2: 5.380 s, all_six=True
+task 3: 6.474 s, all_six=False
+task 4: 6.363 s, all_six=False
+task 5: 7.405 s, all_six=True
+task 6: 7.395 s, all_six=True
+task 7: 7.022 s, all_six=False
+task 8: 7.055 s, all_six=True
+task 9: 6.558 s, all_six=True
+task 10: 8.196 s, all_six=True
+task 11: 7.141 s, all_six=True
+task 12: 7.761 s, all_six=True
+task 13: 7.171 s, all_six=True
+task 14: 7.290 s, all_six=True
+task 15: 7.380 s, all_six=False
+task 16: 7.243 s, all_six=False
+task 17: 7.539 s, all_six=True
+task 18: 7.453 s, all_six=True
+task 19: 6.641 s, all_six=False
+task 20: 7.465 s, all_six=False
+task 21: 7.614 s, all_six=True
+task 22: 6.523 s, all_six=True
+task 23: 7.296 s, all_six=False
+task 24: 8.034 s, all_six=True
+task 25: 6.929 s, all_six=True
+task 26: 6.756 s, all_six=True
+task 27: 6.896 s, all_six=True
+task 28: 7.455 s, all_six=True
+task 29: 6.676 s, all_six=True
+task 30: 6.463 s, all_six=True
+task 31: 7.279 s, all_six=True
+task 32: 7.002 s, all_six=True
+task 33: 7.312 s, all_six=False
+task 34: 7.471 s, all_six=True
+task 35: 6.563 s, all_six=True
+task 36: 7.059 s, all_six=False
+task 37: 6.812 s, all_six=True
+task 38: 8.450 s, all_six=True
+task 39: 7.162 s, all_six=True
+task 40: 6.284 s, all_six=True
+task 41: 6.202 s, all_six=True
+task 42: 7.948 s, all_six=True
+task 43: 6.627 s, all_six=True
+task 44: 6.408 s, all_six=False
+task 45: 7.210 s, all_six=True
+task 46: 6.791 s, all_six=True
+task 47: 6.878 s, all_six=True
+task 48: 7.772 s, all_six=True
+task 49: 6.842 s, all_six=False
+task 50: 8.215 s, all_six=False
+task 51: 7.190 s, all_six=True
+task 52: 6.362 s, all_six=True
+task 53: 7.326 s, all_six=True
+task 54: 8.194 s, all_six=True
+task 55: 6.902 s, all_six=True
+task 56: 7.099 s, all_six=True
+task 57: 7.913 s, all_six=True
+task 58: 7.231 s, all_six=True
+task 59: 6.705 s, all_six=True
+task 60: 6.805 s, all_six=True
+task 61: 6.595 s, all_six=True
+task 62: 6.916 s, all_six=True
+task 63: 6.043 s, all_six=True
+task 64: 6.462 s, all_six=True
+task 65: 6.756 s, all_six=True
+task 66: 6.937 s, all_six=True
+task 67: 6.042 s, all_six=True
+task 68: 6.640 s, all_six=True
+task 69: 7.614 s, all_six=True
+task 70: 8.663 s, all_six=True
+task 71: 8.156 s, all_six=True
+task 72: 8.137 s, all_six=True
+task 73: 6.752 s, all_six=True
+task 74: 7.161 s, all_six=True
+task 75: 7.095 s, all_six=False
+task 76: 7.554 s, all_six=True
+task 77: 6.948 s, all_six=True
+task 78: 6.958 s, all_six=True
+task 79: 6.749 s, all_six=True
+task 80: 6.892 s, all_six=True
+task 81: 6.591 s, all_six=True
+task 82: 6.631 s, all_six=False
+task 83: 7.245 s, all_six=True
+task 84: 6.602 s, all_six=False
+task 85: 6.637 s, all_six=True
+task 86: 6.703 s, all_six=True
+task 87: 6.854 s, all_six=True
+task 88: 6.747 s, all_six=False
+task 89: 6.821 s, all_six=True
+task 90: 7.174 s, all_six=True
+task 91: 7.178 s, all_six=True
+task 92: 7.113 s, all_six=True
+task 93: 6.958 s, all_six=True
+task 94: 6.504 s, all_six=True
+task 95: 6.841 s, all_six=True
+task 96: 7.348 s, all_six=True
+task 97: 7.202 s, all_six=True
+task 98: 7.798 s, all_six=True
+task 99: 7.131 s, all_six=True
+task 100: 6.466 s, all_six=True
+task 101: 6.342 s, all_six=True
+task 102: 6.902 s, all_six=True
+task 103: 7.779 s, all_six=True
+task 104: 7.239 s, all_six=True
+task 105: 6.830 s, all_six=True
+task 106: 6.304 s, all_six=True
+task 107: 6.800 s, all_six=True
+task 108: 6.390 s, all_six=True
+task 109: 6.999 s, all_six=True
+task 110: 6.467 s, all_six=True
+task 111: 6.109 s, all_six=True
+task 112: 6.378 s, all_six=True
+task 113: 6.307 s, all_six=True
+task 114: 6.036 s, all_six=True
+task 115: 5.623 s, all_six=True
+task 116: 6.901 s, all_six=True
+task 117: 6.772 s, all_six=True
+task 118: 6.505 s, all_six=True
+task 119: 5.889 s, all_six=True
+task 120: 6.248 s, all_six=True
+task 121: 5.991 s, all_six=True
+task 122: 6.711 s, all_six=True
+task 123: 6.587 s, all_six=False
+task 124: 6.084 s, all_six=False
+task 125: 7.436 s, all_six=False
+task 126: 6.381 s, all_six=True
+task 127: 5.979 s, all_six=True
+task 128: 5.798 s, all_six=False
+task 129: 6.893 s, all_six=True
+task 130: 7.669 s, all_six=False
+task 131: 8.417 s, all_six=True
+task 132: 7.919 s, all_six=True
+task 133: 7.074 s, all_six=True
+task 134: 6.527 s, all_six=False
+task 135: 6.853 s, all_six=False
+task 136: 7.658 s, all_six=True
+task 137: 6.870 s, all_six=False
+task 138: 6.811 s, all_six=True
+task 139: 6.687 s, all_six=True
+task 140: 6.316 s, all_six=True
+task 141: 7.999 s, all_six=True
+task 142: 7.177 s, all_six=True
+task 143: 7.267 s, all_six=True
+task 144: 7.109 s, all_six=True
+task 145: 6.235 s, all_six=False
+task 146: 6.435 s, all_six=True
+task 147: 6.578 s, all_six=True
+task 148: 6.861 s, all_six=True
+task 149: 6.810 s, all_six=True
+task 150: 7.917 s, all_six=False
+task 151: 7.057 s, all_six=True
+task 152: 8.437 s, all_six=True
+task 153: 7.396 s, all_six=True
+task 154: 6.419 s, all_six=True
+task 155: 8.497 s, all_six=True
+task 156: 8.533 s, all_six=True
+task 157: 7.017 s, all_six=True
+task 158: 6.835 s, all_six=False
+task 159: 6.982 s, all_six=True
+task 160: 6.871 s, all_six=True
+task 161: 7.541 s, all_six=True
+task 162: 6.701 s, all_six=False
+task 163: 7.039 s, all_six=True
+task 164: 6.720 s, all_six=True
+task 165: 6.980 s, all_six=True
+task 166: 6.953 s, all_six=True
+task 167: 7.269 s, all_six=True
+task 168: 6.971 s, all_six=True
+task 169: 6.799 s, all_six=True
+task 170: 6.745 s, all_six=True
+task 171: 7.064 s, all_six=True
+task 172: 7.085 s, all_six=True
+task 173: 7.562 s, all_six=True
+task 174: 6.972 s, all_six=True
+task 175: 7.061 s, all_six=True
+task 176: 7.008 s, all_six=True
+task 177: 7.545 s, all_six=True
+task 178: 7.883 s, all_six=False
+task 179: 6.995 s, all_six=True
+task 180: 8.028 s, all_six=True
+task 181: 7.615 s, all_six=False
+task 182: 8.134 s, all_six=True
+task 183: 8.502 s, all_six=True
+task 184: 8.006 s, all_six=False
+task 185: 8.210 s, all_six=True
+task 186: 8.438 s, all_six=True
+task 187: 6.676 s, all_six=False
+task 188: 7.876 s, all_six=True
+task 189: 7.827 s, all_six=True
+task 190: 8.614 s, all_six=True
+task 191: 7.372 s, all_six=True
+task 192: 7.591 s, all_six=True
+task 193: 7.541 s, all_six=False
+task 194: 7.862 s, all_six=True
+task 195: 8.345 s, all_six=True
+task 196: 6.679 s, all_six=False
+task 197: 6.383 s, all_six=False
+task 198: 6.391 s, all_six=False
+task 199: 6.254 s, all_six=False
+task 200: 6.335 s, all_six=False
+
+tasks                   200
+pain                    200 of 200 (100.0%)
+competitor              194 of 200 (97.0%)
+decision_maker_role     168 of 200 (84.0%)
+budget_amount           196 of 200 (98.0%)
+budget_currency         200 of 200 (100.0%)
+next_step               200 of 200 (100.0%)
+all_six_correct         161 of 200 (80.5%)
+
+first misses (synthetic data):
+  task-003 competitor: expected 'Dealhawk', got 'Sofia'
+  task-003 decision_maker_role: expected 'Head of Revenue Operations', got 'Sofia Nguyen'
+  task-004 decision_maker_role: expected 'Founder', got 'Kofi de la Cruz'
+  task-007 decision_maker_role: expected 'Head of Revenue Operations', got 'Marcus Dubois'
+  task-015 decision_maker_role: expected 'Head of Revenue Operations', got 'Zainab Fitzgerald'
+  task-016 decision_maker_role: expected 'Founder', got "Callum O'Neill"
+  task-019 decision_maker_role: expected 'Head of Revenue Operations', got 'Zainab Larsen'
+  task-020 decision_maker_role: expected 'Founder', got 'Marcus Ferreira'
+  task-023 competitor: expected 'CallPilot', got 'Lucia'
+  task-033 competitor: expected 'Signalwise', got 'Pieter Brennan'
+  task-036 decision_maker_role: expected 'Founder', got 'Jamal Takahashi'
+  task-044 decision_maker_role: expected 'VP of Sales', got 'Oliver Whitfield'
+  task-049 decision_maker_role: expected 'Sales Director', got 'Daniel Okafor'
+  task-050 decision_maker_role: expected 'Head of Revenue Operations', got 'Jamal Ito'
+  task-075 decision_maker_role: expected 'Head of Revenue Operations', got 'Ewan Fitzgerald'
+  task-082 decision_maker_role: expected 'Founder', got 'Liam Ferreira'
+  task-084 decision_maker_role: expected 'Founder', got 'Jamal Nguyen'
+  task-088 decision_maker_role: expected 'Founder', got 'Pieter Van der Berg'
+  task-123 competitor: expected 'CallPilot', got 'Lucia'
+  task-124 decision_maker_role: expected 'Founder', got 'Callum Gallagher'
+  task-125 decision_maker_role: expected 'Head of Revenue Operations', got 'Rohan Hughes'
+  task-128 budget_amount: expected '78000', got '24600'
+  task-130 decision_maker_role: expected 'Head of Revenue Operations', got 'Callum Abdi'
+  task-134 decision_maker_role: expected 'VP of Sales', got 'Tomasz Whitfield'
+  task-135 decision_maker_role: expected 'Founder', got 'Imogen Larsen'
+  task-137 decision_maker_role: expected 'Sales Director', got 'Jamal Mensah'
+  task-145 decision_maker_role: expected 'Head of Revenue Operations', got 'Ewan Moreau'
+  task-150 decision_maker_role: expected 'Founder', got 'Kofi Abdi'
+  task-150 budget_amount: expected '142000', got '42000'
+  task-158 decision_maker_role: expected 'Founder', got 'Rohan Castillo'
+  task-158 budget_amount: expected '73000', got '23300'
+  task-162 decision_maker_role: expected 'VP of Sales', got 'Ewan Castillo'
+  task-178 decision_maker_role: expected 'Founder', got 'Rohan Gallagher'
+  task-181 decision_maker_role: expected 'VP of Sales', got 'Ewan Fitzgerald'
+  task-184 decision_maker_role: expected 'Founder', got 'Priya Whitfield'
+  task-187 decision_maker_role: expected 'Founder', got 'Marcus Patel'
+  task-193 competitor: expected 'Signalwise', got 'Lucia'
+  task-196 decision_maker_role: expected 'Founder', got 'Rohan Whitfield'
+  task-197 budget_amount: expected '140000', got '42000'
+  task-198 competitor: expected 'Orbitly', got 'Lucia Hughes'
+  task-199 decision_maker_role: expected 'Head of Revenue Operations', got 'Priya Dubois'
+  task-200 decision_maker_role: expected 'Founder', got 'Rohan Brennan'
