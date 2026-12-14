@@ -1,0 +1,12 @@
+Name-miss classification (synthetic data only)
+Git commit: 7e88ff2 (uncommitted changes present)
+Dataset: data\synthetic\revops_calls_200_seed7.jsonl, 200 calls
+Dataset sha256: d86c00664f4a3d4763610f980a9afcc3ace12996f7c585a758338cc12592045a
+Miss list: docs/evidence/heldout-200-rerun-console.txt
+Method: reads the logged wrong answers; no model is run.
+
+budget_amount          other        4
+competitor             person name  6
+decision_maker_role    person name  32
+Failing tasks: 39
+Tasks with at least one person-name wrong answer: 37 of 39 failing
