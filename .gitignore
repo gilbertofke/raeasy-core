@@ -13,3 +13,5 @@ __pycache__/
 .idea/
 data/real/
 tenants/*/secrets/
+data/crm/
+data/metering/api_log.jsonl
