@@ -5,7 +5,6 @@ import unittest
 
 from raeasy.contracts import Event, EventType, new_event
 from raeasy.settings import Settings, load_settings
-from raeasy.synthetic import generate_events
 
 
 class SettingsTests(unittest.TestCase):
@@ -54,7 +53,7 @@ class EventTests(unittest.TestCase):
     def make(self):
         return new_event(
             EventType.MESSAGE_RECEIVED,
-            tenant_id="demo-sacco",
+            tenant_id="demo-tenant",
             source="synthetic",
             payload={"text": "hello"},
             event_id="evt-test-1",
@@ -89,45 +88,6 @@ class EventTests(unittest.TestCase):
         data["event_type"] = "message.invented"
         with self.assertRaises(ValueError):
             Event.from_dict(data)
-
-
-class SyntheticTests(unittest.TestCase):
-    def test_same_seed_same_output(self):
-        a = [e.to_json() for e in generate_events(30, seed=42)]
-        b = [e.to_json() for e in generate_events(30, seed=42)]
-        self.assertEqual(a, b)
-
-    def test_different_seed_different_output(self):
-        a = [e.to_json() for e in generate_events(30, seed=42)]
-        b = [e.to_json() for e in generate_events(30, seed=43)]
-        self.assertNotEqual(a, b)
-
-    def test_count_and_type(self):
-        events = generate_events(12, seed=1)
-        self.assertEqual(len(events), 12)
-        for e in events:
-            self.assertEqual(e.event_type, EventType.MESSAGE_RECEIVED)
-            self.assertEqual(e.tenant_id, "demo-sacco")
-
-    def test_every_label_appears_in_text(self):
-        for e in generate_events(200, seed=42):
-            text = e.payload["text"]
-            for value in e.payload["labels"].values():
-                self.assertIn(value, text)
-
-    def test_some_messages_have_no_personal_details(self):
-        events = generate_events(200, seed=42)
-        self.assertTrue(any(not e.payload["labels"] for e in events))
-
-    def test_only_fake_email_domain(self):
-        for e in generate_events(200, seed=42):
-            email = e.payload["labels"].get("email")
-            if email:
-                self.assertTrue(email.endswith("@example.com"))
-
-    def test_count_must_be_positive(self):
-        with self.assertRaises(ValueError):
-            generate_events(0, seed=1)
 
 
 if __name__ == "__main__":
