@@ -15,8 +15,8 @@ from typing import Dict, Iterable, List, Optional, Tuple
 
 from raeasy.redact import DEFAULT_ENGINE, Engine
 
-STRICT = ("email", "phone", "ssn", "national_insurance", "card", "iban", "date_of_birth")
-REPORT_ONLY = ("name", "first_name", "phone_spoken")
+STRICT = ("email", "phone", "phone_spoken", "ssn", "national_insurance", "card", "iban", "date_of_birth")
+REPORT_ONLY = ("name", "first_name")
 WORD_LABELS = {"name", "first_name"}
 
 
