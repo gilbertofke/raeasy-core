@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import platform
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Optional
 
+from raeasy.accuracy import render_accuracy, summarize_accuracy
 from raeasy.leakcheck import check_payloads, read_payloads, render
 from raeasy.meter import ollama_version, read_records, render_summary, summarize
 from raeasy.redact import redact_text
@@ -50,6 +52,7 @@ def render_report(
     sample_before: str,
     sample_after: str,
     meter_text: Optional[str],
+    accuracy_text: Optional[str] = None,
 ) -> str:
     lines = [
         "# Evidence: " + name,
@@ -72,6 +75,11 @@ def render_report(
                   "unless it is described as measured.", ""]
     else:
         lines += ["## Metering summary", "", "No metering log found at the time of this report.", ""]
+    if accuracy_text:
+        lines += ["## Field accuracy (model answers compared with expected values)", "",
+                  "```", accuracy_text, "```", "",
+                  "Data is synthetic and template based. The log stores pass or fail per field, "
+                  "not the model answers, so a list of misses is not part of this report.", ""]
     return "\n".join(lines)
 
 
@@ -81,6 +89,7 @@ def main() -> None:
     parser.add_argument("--data", default="data/synthetic/revops_calls.jsonl")
     parser.add_argument("--log", default="data/metering/runs.jsonl")
     parser.add_argument("--out", default="docs/evidence")
+    parser.add_argument("--accuracy-log", default=None)
     args = parser.parse_args()
 
     settings = load_settings()
@@ -110,10 +119,18 @@ def main() -> None:
         meter_text = render_summary(summarize(read_records(log_path)))
         facts["Metering log sha256"] = sha256_of(log_path)
 
+    accuracy_text = None
+    if args.accuracy_log:
+        acc_path = Path(args.accuracy_log)
+        rows = [json.loads(x)["scores"] for x in acc_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+        accuracy_text = render_accuracy(summarize_accuracy(rows))
+        facts["Accuracy log"] = str(acc_path)
+        facts["Accuracy log sha256"] = sha256_of(acc_path)
+
     before = payloads[0]["text"] if payloads else ""
     report = render_report(
         args.name, facts, tests_line, render(check_payloads(payloads)),
-        before, redact_text(before).text, meter_text,
+        before, redact_text(before).text, meter_text, accuracy_text,
     )
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
