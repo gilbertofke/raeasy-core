@@ -15,3 +15,4 @@ data/real/
 tenants/*/secrets/
 data/crm/
 data/metering/api_log.jsonl
+*.egg-info/
