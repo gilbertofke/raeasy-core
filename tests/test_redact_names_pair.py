@@ -25,8 +25,8 @@ class PairRuleTests(unittest.TestCase):
     def test_works_after_a_greeting_word(self):
         self.assertEqual(found("Thanks Vikram Rao for the update."), ["Vikram Rao"])
 
-    def test_lone_listed_name_is_not_found_yet(self):
-        self.assertEqual(found("Priya called and Stefan replied."), [])
+    def test_lone_listed_name_without_a_cue_is_not_found(self):
+        self.assertEqual(found("Priya is handling it."), [])
 
     def test_name_below_the_count_cutoff_is_not_found(self):
         # Honest limit: tunde has 6 births in the stand-in list.
