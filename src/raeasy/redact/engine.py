@@ -81,9 +81,11 @@ class Engine:
         self,
         recognizers: Sequence[Recognizer],
         propagate: Sequence[str] = ("PERSON",),
+        alias_stop: Sequence[str] = (),
     ) -> None:
         self._recognizers = tuple(recognizers)
         self._propagate = frozenset(propagate)
+        self._alias_stop = frozenset(w.lower() for w in alias_stop)
 
     def _aliases(self, text: str, kept: List[Match]) -> List[Match]:
         values = set()
@@ -95,7 +97,7 @@ class Engine:
                 values.add((span.label, value))
             for token in value.split():
                 word = token.strip(".,;:")
-                if len(word) >= 3 and word.lower() not in _TITLES:
+                if len(word) >= 3 and word.lower() not in _TITLES and word.lower() not in self._alias_stop:
                     values.add((span.label, word))
         extra: List[Match] = []
         for label, value in values:
