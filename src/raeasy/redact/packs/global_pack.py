@@ -69,6 +69,9 @@ def _phone_ok(value: str) -> bool:
 _NOT_NAMES = {
     "the", "a", "an", "our", "your", "my", "great", "happy", "sorry", "not",
     "just", "here", "there", "so", "very",
+    "team", "everyone", "all", "guys", "folks", "head", "vp", "sales", "founder",
+    "director", "chief", "finance", "revenue", "customer", "support", "marketing",
+    "operations",
     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     "january", "february", "march", "april", "may", "june", "july", "august",
     "september", "october", "november", "december",
@@ -116,6 +119,13 @@ _NAME = (
     r"((?:(?:Dr|Mr|Mrs|Ms|Mx|Prof)\.?\s+)?" + _WORD + r"(?:\s+" + _WORD + r"){0,2})"
 )
 
+_NAME_CONTEXT = (
+    r"(?i:\b(?:(?:hi|hello|hey|thanks|thank\s+you|dear|cc|ask|loop\s+in|talk\s+to"
+    r"|spoke\s+(?:with|to)|send(?:\s+it)?\s+to|my\s+colleague),?\s+"
+    r"|our\s+(?:cfo|ceo|cto|coo|cmo)\s*,\s+))"
+    r"((?:(?:Dr|Mr|Mrs|Ms|Mx|Prof)\.?\s+)?" + _WORD + r"(?:\s+" + _WORD + r"){0,2})"
+)
+
 
 _DIGIT_WORD = r"(?:zero|oh|one|two|three|four|five|six|seven|eight|nine)"
 _SPOKEN_PHONE = (
@@ -135,4 +145,5 @@ def global_pack() -> List[RegexRecognizer]:
         RegexRecognizer("PHONE", _SPOKEN_PHONE),
         RegexRecognizer("DATE_OF_BIRTH", _DOB, group=1),
         RegexRecognizer("PERSON", _NAME, group=1, validator=_name_ok),
+        RegexRecognizer("PERSON", _NAME_CONTEXT, group=1, validator=_name_ok),
     ]

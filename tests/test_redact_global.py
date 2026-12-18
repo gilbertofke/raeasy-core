@@ -96,8 +96,8 @@ class EngineTests(unittest.TestCase):
         engine = Engine([RegexRecognizer("FIRST", r"abc"), RegexRecognizer("SECOND", r"abc")])
         self.assertEqual(engine.redact("abc").text, "[FIRST]")
 
-    def test_pack_has_ten_recognizers(self):
-        self.assertEqual(len(global_pack()), 10)
+    def test_pack_has_eleven_recognizers(self):
+        self.assertEqual(len(global_pack()), 11)
 
 
 class ScrubEventTests(unittest.TestCase):
