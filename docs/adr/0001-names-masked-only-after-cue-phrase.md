@@ -1,7 +1,7 @@
 # ADR 1: Names are masked only after a cue phrase, and name masking is not claimed
 
 Date: 2026-12-14
-Status: Accepted. The Presidio comparison below is still to be run.
+Status: Accepted. The name-masking design is partly superseded by ADR 3. The Presidio comparison below is still to be run.
 
 All figures were measured on synthetic, template-based data. They are not
 client results.
