@@ -16,6 +16,10 @@ _ORG_WORDS = {
     "logistics", "systems", "solutions", "technologies", "partners", "group",
     "labs", "corp", "inc", "ltd", "llc", "limited", "consulting", "holdings",
     "industries", "services", "software",
+    "media", "health", "healthcare", "energy", "capital", "bank", "financial",
+    "networks", "digital", "analytics", "ventures", "global", "motors", "foods",
+    "pharma", "insurance", "airlines", "entertainment", "robotics",
+    "therapeutics",
 }
 _ROLE_WORDS = {
     "director", "manager", "officer", "head", "vp", "lead", "president",
