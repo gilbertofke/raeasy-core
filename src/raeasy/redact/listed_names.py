@@ -69,3 +69,22 @@ class ListedNameRecognizer:
             if low in self._lone and _CUE.match(text, first.end()):
                 yield Match(first.start(), first.end(), self.label)
             i += 1
+
+
+# Public name for the alias stop list used when the pack is wired.
+AMBIGUOUS_WORDS = frozenset(_LONE_GUARD)
+
+
+def load_counts(path: str) -> Dict[str, int]:
+    """Read a 'name<TAB>count' file. Malformed lines are skipped."""
+    counts: Dict[str, int] = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            parts = line.rstrip("\r\n").split("\t")
+            if len(parts) != 2:
+                continue
+            try:
+                counts[parts[0].strip().lower()] = int(parts[1])
+            except ValueError:
+                continue
+    return counts
