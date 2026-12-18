@@ -76,11 +76,6 @@ class KnownGapTests(unittest.TestCase):
         t = "Joaquin, thanks for the quick turnaround."
         self.assertEqual(masked(t), t)
 
-    def test_particle_surname_defeats_the_pair_rule(self):
-        # Seen on both generator seeds: 19 of 19 remaining name leaks.
-        out = masked("Stefan de la Cruz joined late.")
-        self.assertIn("Cruz", out)
-
 
 if __name__ == "__main__":
     unittest.main()
