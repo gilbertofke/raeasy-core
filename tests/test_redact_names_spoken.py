@@ -15,7 +15,9 @@ class NamePropagationTests(unittest.TestCase):
         )
 
     def test_names_never_introduced_are_left_alone(self):
-        self.assertEqual(masked("Sarah called and Daniel replied."),
+        # Built without a name list, so the result does not depend on RAEASY_FIRST_NAMES.
+        from raeasy.redact import build_engine
+        self.assertEqual(build_engine().redact("Sarah called and Daniel replied.").text,
                          "Sarah called and Daniel replied.")
 
     def test_titles_are_not_propagated(self):

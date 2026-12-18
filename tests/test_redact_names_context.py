@@ -49,7 +49,9 @@ class ContextCueNameTests(unittest.TestCase):
 
     def test_uncued_names_are_still_not_masked_yet(self):
         # Known limit until step B. Name masking is still not claimed.
-        self.assertEqual(masked("Sarah called and Daniel replied."),
+        # Built without a name list, so the result does not depend on RAEASY_FIRST_NAMES.
+        from raeasy.redact import build_engine
+        self.assertEqual(build_engine().redact("Sarah called and Daniel replied.").text,
                          "Sarah called and Daniel replied.")
 
 
