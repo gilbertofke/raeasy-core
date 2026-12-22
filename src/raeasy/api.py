@@ -25,6 +25,7 @@ from raeasy.meter import (
     parse_fields,
 )
 from raeasy.redact import redact_text
+from raeasy.review import NEEDS_REVIEW, READY, ReviewResult, evaluate_review
 from raeasy.settings import Settings, load_settings
 
 # Same lists the measured accuracy runs built from the dataset (sorted).
@@ -98,6 +99,7 @@ def create_app(
         completion_tokens = 0
         seconds: Optional[Decimal] = None
         fields: Optional[Dict[str, Any]] = None
+        raw_output: Optional[str] = None
         try:
             response = generate_fn(config, build_prompt(PAINS, STEPS) + redacted, timeout)
             prompt_tokens = int(response.get("prompt_eval_count", 0))
@@ -105,11 +107,19 @@ def create_app(
             total_ns = response.get("total_duration")
             if total_ns:
                 seconds = (Decimal(int(total_ns)) / Decimal(10 ** 9)).quantize(_MILLI, ROUND_HALF_UP)
-            fields = parse_fields(response.get("response", ""))
+            raw_output = response.get("response", "")
+            fields = parse_fields(raw_output)
         except (OSError, ValueError):
             fields = None
+            raw_output = None
         if seconds is None:
             seconds = Decimal(str(round(time.perf_counter() - begin, 3)))
+
+        review = (
+            evaluate_review(raw_output, redacted)
+            if raw_output is not None
+            else ReviewResult(NEEDS_REVIEW, ("MODEL_ERROR",))
+        )
 
         record = MeterRecord(
             task_id=event.event_id,
@@ -125,6 +135,8 @@ def create_app(
             cost=compute_cost(seconds, config.hourly_rate),
             currency=_CURRENCY,
             completed=fields is not None,
+            review_status=review.status,
+            reason_codes=review.reason_codes,
         )
         meter_path.parent.mkdir(parents=True, exist_ok=True)
         append_record(meter_path, record)
@@ -132,12 +144,22 @@ def create_app(
         if fields is None:
             raise HTTPException(status_code=502, detail="model did not return usable fields")
 
-        _append_line(
-            crm_path,
-            {"source_event_id": event.event_id, "tenant_id": event.tenant_id, "fields": fields},
-        )
+        review_payload = {"status": review.status, "reason_codes": list(review.reason_codes)}
+        if review.status == READY:
+            _append_line(
+                crm_path,
+                {
+                    "source_event_id": event.event_id,
+                    "tenant_id": event.tenant_id,
+                    "fields": fields,
+                    "review": review_payload,
+                },
+            )
         responded = new_event(
-            EventType.AGENT_RESPONDED, event.tenant_id, "raeasy-core", {"fields": fields}
+            EventType.AGENT_RESPONDED,
+            event.tenant_id,
+            "raeasy-core",
+            {"fields": fields, "review": review_payload},
         )
         metric = new_event(
             EventType.METRIC_RECORDED,

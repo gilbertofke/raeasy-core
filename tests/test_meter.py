@@ -80,6 +80,8 @@ class LogTests(unittest.TestCase):
         self.assertEqual(back[0].cost, Decimal("0.012345"))
         self.assertEqual(back[0].seconds, Decimal("12.345"))
         self.assertFalse(back[1].completed)
+        self.assertEqual(back[0].review_status, "READY")
+        self.assertEqual(back[0].reason_codes, ())
 
 
 if __name__ == "__main__":

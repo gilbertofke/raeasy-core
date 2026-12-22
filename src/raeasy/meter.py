@@ -56,11 +56,14 @@ class MeterRecord:
     cost: Decimal
     currency: str
     completed: bool
+    review_status: str = "READY"
+    reason_codes: tuple[str, ...] = ()
 
     def to_dict(self) -> Dict[str, Any]:
         data = asdict(self)
         data["seconds"] = str(self.seconds)
         data["cost"] = str(self.cost)
+        data["reason_codes"] = list(self.reason_codes)
         return data
 
     @classmethod
@@ -68,6 +71,8 @@ class MeterRecord:
         fixed = dict(data)
         fixed["seconds"] = Decimal(str(data["seconds"]))
         fixed["cost"] = Decimal(str(data["cost"]))
+        fixed["review_status"] = str(data.get("review_status", "READY"))
+        fixed["reason_codes"] = tuple(data.get("reason_codes", ()))
         return cls(**fixed)
 
 

@@ -16,6 +16,14 @@ GOOD = {
     "response": json.dumps({
         "pain": "seat_cost", "competitor": "Orbitly", "decision_maker_role": "CFO",
         "budget_amount": "50000", "budget_currency": "USD", "next_step": "demo",
+        "evidence": {
+            "pain": "We have set aside about $50,000 for this.",
+            "competitor": "We have set aside about $50,000 for this.",
+            "decision_maker_role": "We have set aside about $50,000 for this.",
+            "budget_amount": "We have set aside about $50,000 for this.",
+            "budget_currency": "We have set aside about $50,000 for this.",
+            "next_step": "We have set aside about $50,000 for this.",
+        },
     }),
     "prompt_eval_count": 10,
     "eval_count": 5,
@@ -76,6 +84,36 @@ class ApiTests(unittest.TestCase):
             self.assertFalse(self.crm.exists())
             record = json.loads(self.meter.read_text().splitlines()[0])
             self.assertIs(record["completed"], False)
+
+    def test_needs_review_blocks_crm_write_and_records_reasons(self):
+        bad_quote = {
+            "response": json.dumps({
+                "pain": "seat_cost", "competitor": "Orbitly", "decision_maker_role": "CFO",
+                "budget_amount": "24600", "budget_currency": "USD", "next_step": "demo",
+                "evidence": {
+                    "pain": "We have set aside about $50,000 for this.",
+                    "competitor": "We have set aside about $50,000 for this.",
+                    "decision_maker_role": "We have set aside about $50,000 for this.",
+                    "budget_amount": "Budget is $24,600.",
+                    "budget_currency": "We have set aside about $50,000 for this.",
+                    "next_step": "We have set aside about $50,000 for this.",
+                },
+            }),
+            "prompt_eval_count": 10,
+            "eval_count": 5,
+            "total_duration": 2000000000,
+        }
+        with TemporaryDirectory() as tmp:
+            client = self.make(tmp, lambda s, p, to: bad_quote)
+            reply = client.post("/events", json=body())
+            self.assertEqual(reply.status_code, 200)
+            self.assertFalse(self.crm.exists())
+            responded = [e for e in reply.json()["events"] if e["event_type"] == "agent.responded"][0]
+            self.assertEqual(responded["payload"]["review"]["status"], "NEEDS_REVIEW")
+            self.assertIn("UNSUPPORTED_QUOTE", responded["payload"]["review"]["reason_codes"])
+            record = json.loads(self.meter.read_text().splitlines()[0])
+            self.assertEqual(record["review_status"], "NEEDS_REVIEW")
+            self.assertIn("UNSUPPORTED_QUOTE", record["reason_codes"])
 
     def test_prompt_lists_match_the_dataset(self):
         root = Path(__file__).resolve().parents[1]
