@@ -5,11 +5,32 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "raeasy"
 version = "0.1.0"
+description = "Deterministic controls around local AI extraction: pre-model PII redaction, Review Gate validation, and Decimal cost metering."
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
+authors = [{ name = "Gilbert Tangus" }]
+keywords = ["pii-redaction", "local-llm", "ollama", "revops", "deterministic-validation", "fastapi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
 [project.optional-dependencies]
 api = ["fastapi>=0.168", "uvicorn>=0.57"]
 dev = ["httpx>=0.29"]
+
+[project.scripts]
+raeasy-meter = "raeasy.meter:main"
+raeasy-report = "raeasy.report:main"
+raeasy-accuracy = "raeasy.accuracy:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

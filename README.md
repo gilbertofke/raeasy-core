@@ -1,5 +1,7 @@
 # raeasy-core
 
+[![Version](https://shields.io)](CHANGELOG.md) [![Python](https://shields.io)](pyproject.toml) [![License](https://shields.io)](LICENSE)
+
 Work in progress: a private pipeline for masking personal data in text before
 any model sees it, and recording what each AI call costs.
 
@@ -95,4 +97,23 @@ hash, hardware label and test results behind its numbers.
 - The data is template-based and synthetic. Real calls will differ.
 - No compliance claim is made, including for GDPR or HIPAA.
 
-License: Apache 2.0
+## Run via Docker
+
+```bash
+docker build -t raeasy-core:0.1.0 .
+docker run --rm -p 127.0.0.1:8000:8000 \
+  -e RAEASY_OLLAMA_HOST=http://docker.internal \
+  -e RAEASY_HARDWARE_LABEL=docker-host \
+  -e RAEASY_HOURLY_RATE=0.50 \
+  raeasy-core:0.1.0
+```
+
+## Documentation & Governance
+
+- [Operator Runbook](docs/runbook.md) — WSL2 memory limits, local/Docker startup, and `NEEDS_REVIEW` handling
+- [Privacy & Data Handling Note](docs/privacy-note.md) — pre-model masking, Review Gate guarantees, and logging boundaries
+- [Dated Benchmark Evidence](docs/evidence/) — reproducible test and metering logs
+- [Changelog](CHANGELOG.md) — version history (`v0.1.0`)
+- [Contributing Guide](CONTRIBUTING.md) — TDD workflow, standard-library-first rule, and commit standards
+- [Security Policy](SECURITY.md) — supported versions and vulnerability reporting
+- [License](LICENSE) — Apache License 2.0
