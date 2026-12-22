@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from .currency_codes import SUPPORTED_CURRENCIES
+from .redact import redact_text
 
 
 REQUIRED_FIELDS = (
@@ -29,6 +30,7 @@ MALFORMED_OUTPUT = "MALFORMED_OUTPUT"
 MISSING_FIELD = "MISSING_FIELD"
 UNSUPPORTED_QUOTE = "UNSUPPORTED_QUOTE"
 INVALID_BUDGET = "INVALID_BUDGET"
+PII_LEAK = "PII_LEAK"
 
 
 @dataclass(frozen=True)
@@ -100,5 +102,10 @@ def evaluate_review(raw_output: str, transcript: str) -> ReviewResult:
 
         if not parsed_amount.is_finite() or parsed_amount <= Decimal("0"):
             return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
+
+    for field in REQUIRED_FIELDS:
+        for candidate in (data[field], evidence[field]):
+            if candidate is not None and any(redact_text(candidate).counts.values()):
+                return ReviewResult(NEEDS_REVIEW, (PII_LEAK,))
 
     return ReviewResult(READY, ())

@@ -379,3 +379,42 @@ def test_unsupported_transaction_currency_requires_review(currency):
 
     assert result.status == "NEEDS_REVIEW"
     assert "INVALID_BUDGET" in result.reason_codes
+
+
+@pytest.mark.parametrize(
+    "pii_sample",
+    [
+        "alice@example.com",
+        "+254712345678",
+        "GB82WEST12345698765432",
+        "Hi, this is Jane Doe",
+    ],
+)
+def test_unmasked_pii_in_extracted_value_requires_review(pii_sample):
+    output = make_budget_test_output()
+    output["next_step"] = f"Follow up with {pii_sample}"
+    output["evidence"]["next_step"] = f"Let's follow up with {pii_sample}."
+    transcript = (
+        "We have set aside about $50,000 for this. "
+        f"Let's follow up with {pii_sample}."
+    )
+
+    result = evaluate_review(json.dumps(output), transcript)
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "PII_LEAK" in result.reason_codes
+
+
+def test_masked_placeholders_pass_pii_review():
+    output = make_budget_test_output()
+    output["next_step"] = "Email [EMAIL] by Friday"
+    output["evidence"]["next_step"] = "You can email [EMAIL] by Friday."
+    transcript = (
+        "We have set aside about $50,000 for this. "
+        "You can email [EMAIL] by Friday."
+    )
+
+    result = evaluate_review(json.dumps(output), transcript)
+
+    assert result.status == "READY"
+    assert result.reason_codes == ()
