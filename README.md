@@ -11,7 +11,8 @@ All figures below were measured on synthetic data. They are not client results.
 
 - Masks structured identifiers (emails, phone numbers, national ID numbers,
   cards, IBANs, dates of birth given with a cue) before any model runs.
-- Extracts six fields from a sales call transcript with a local model.
+- Extracts six business fields plus verbatim `evidence` quotes from a sales call transcript with a local model.
+- Evaluates every model output through a deterministic Review Gate (`READY` vs. `NEEDS_REVIEW`) before writing to the mock CRM file.
 - Records tokens and seconds per task in a JSONL log, with Decimal arithmetic.
 - Exposes this as one HTTP endpoint that writes to a mock CRM file.
 
