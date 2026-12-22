@@ -31,9 +31,10 @@ REQUIRED_FIELDS = (
 )
 PROMPT = (
     "Extract these fields from the sales call transcript below and answer with "
-    "one JSON object using exactly these keys: pain, competitor, "
-    "decision_maker_role, budget_amount, budget_currency, next_step. "
-    "Use null for anything not stated.\n\nTranscript:\n"
+    "one JSON object using exactly these seven keys: pain, competitor, "
+    "decision_maker_role, budget_amount, budget_currency, next_step, evidence. "
+    "evidence must map each of the six fields to a verbatim quote from the transcript "
+    "or null when the field is null. Use null for anything not stated.\n\nTranscript:\n"
 )
 _SIX = Decimal("0.000001")
 _MILLI = Decimal("0.001")

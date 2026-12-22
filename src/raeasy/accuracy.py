@@ -113,8 +113,8 @@ def build_prompt(pains: Sequence[str], steps: Sequence[str],
     hints = CATEGORY_HINTS if hints is None else hints
     return (
         "Extract these fields from the sales call transcript below and answer with "
-        "one JSON object using exactly these keys: pain, competitor, "
-        "decision_maker_role, budget_amount, budget_currency, next_step.\n"
+        "one JSON object using exactly these seven keys: pain, competitor, "
+        "decision_maker_role, budget_amount, budget_currency, next_step, evidence.\n"
         "Rules:\n"
         "- pain must be exactly one of: " + _describe(pains, hints) + "\n"
         "- next_step must be exactly one of: " + _describe(steps, hints) + "\n"
@@ -122,6 +122,9 @@ def build_prompt(pains: Sequence[str], steps: Sequence[str],
         "- decision_maker_role is the job title of the person who signs off.\n"
         "- budget_amount is digits only, with no currency symbol or commas.\n"
         "- budget_currency is a three letter code such as USD.\n"
+        "- evidence is an object with those exact six field names, mapping each "
+        "non-null field to a short verbatim quote copied directly from the transcript, "
+        "or null when that field is null.\n"
         "- Use null for anything not stated.\n\nTranscript:\n"
     )
 

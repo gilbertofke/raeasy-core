@@ -56,7 +56,7 @@ class PromptAndSummaryTests(unittest.TestCase):
 
     def test_prompt_lists_categories(self):
         text = build_prompt(["deal_visibility", "manual_crm_entry"], ["demo", "pilot"])
-        for needle in ("deal_visibility", "manual_crm_entry", "demo", "pilot"):
+        for needle in ("deal_visibility", "manual_crm_entry", "demo", "pilot", "evidence"):
             self.assertIn(needle, text)
 
     def test_summary_percentages(self):
