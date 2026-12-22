@@ -1,6 +1,6 @@
 # raeasy-core
 
-[![Version](https://shields.io)](CHANGELOG.md) [![Python](https://shields.io)](pyproject.toml) [![License](https://shields.io)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml) [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
 
 Work in progress: a private pipeline for masking personal data in text before
 any model sees it, and recording what each AI call costs.
