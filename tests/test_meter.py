@@ -84,5 +84,44 @@ class LogTests(unittest.TestCase):
         self.assertEqual(back[0].reason_codes, ())
 
 
+
+
+class RunReviewTests(unittest.TestCase):
+    def test_run_persists_review_status_and_reason_codes(self):
+        import json
+        from unittest.mock import patch
+        from raeasy.meter import run
+        from raeasy.settings import Settings
+
+        bad_resp = {
+            "response": json.dumps({
+                "pain": "seat_cost", "competitor": "Orbitly", "decision_maker_role": "CFO",
+                "budget_amount": "24600", "budget_currency": "USD", "next_step": "demo",
+                "evidence": {
+                    "pain": "We pay per seat.",
+                    "competitor": "We tried Orbitly.",
+                    "decision_maker_role": "CFO signs off.",
+                    "budget_amount": "Budget is 24600.",
+                    "budget_currency": "We pay per seat.",
+                    "next_step": "Let's do a demo.",
+                },
+            }),
+            "prompt_eval_count": 20,
+            "eval_count": 10,
+            "total_duration": 1000000000,
+        }
+        payloads = [{"text": "We pay per seat. We tried Orbitly. CFO signs off. Budget is 50000. Let's do a demo."}]
+        with tempfile.TemporaryDirectory() as folder:
+            log_path = Path(folder) / "runs.jsonl"
+            with patch("raeasy.meter.ollama_version", return_value="test"), patch(
+                "raeasy.meter.generate", side_effect=[{"ok": True}, bad_resp]
+            ):
+                records = run(Settings(), payloads, log_path, "USD", 30)
+            saved = read_records(log_path)
+        self.assertEqual(records[0].review_status, "NEEDS_REVIEW")
+        self.assertIn("UNSUPPORTED_QUOTE", records[0].reason_codes)
+        self.assertEqual(saved[0].review_status, "NEEDS_REVIEW")
+
+
 if __name__ == "__main__":
     unittest.main()

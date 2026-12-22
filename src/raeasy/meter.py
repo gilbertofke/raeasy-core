@@ -23,6 +23,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 from raeasy.leakcheck import read_payloads
 from raeasy.redact import redact_text
+from raeasy.review import NEEDS_REVIEW, ReviewResult, evaluate_review
 from raeasy.settings import Settings, load_settings
 
 REQUIRED_FIELDS = (
@@ -178,6 +179,7 @@ def run(settings: Settings, payloads: List[dict], log_path: Path,
         prompt_tokens = 0
         completion_tokens = 0
         completed = False
+        raw_output: Optional[str] = None
         seconds: Optional[Decimal] = None
         try:
             response = generate(settings, PROMPT + redacted, timeout)
@@ -186,11 +188,17 @@ def run(settings: Settings, payloads: List[dict], log_path: Path,
             total_ns = response.get("total_duration")
             if total_ns:
                 seconds = (Decimal(int(total_ns)) / Decimal(10 ** 9)).quantize(_MILLI, ROUND_HALF_UP)
-            completed = parse_fields(response.get("response", "")) is not None
+            raw_output = response.get("response", "")
+            completed = parse_fields(raw_output) is not None
         except (OSError, ValueError) as error:
             print("task " + str(number) + " failed: " + type(error).__name__)
         if seconds is None:
             seconds = Decimal(str(round(time.perf_counter() - begin, 3)))
+        review = (
+            evaluate_review(raw_output, redacted)
+            if raw_output is not None
+            else ReviewResult(NEEDS_REVIEW, ("MODEL_ERROR",))
+        )
         record = MeterRecord(
             task_id="task-%03d" % number,
             tenant_id="demo-revops",
@@ -205,6 +213,8 @@ def run(settings: Settings, payloads: List[dict], log_path: Path,
             cost=compute_cost(seconds, settings.hourly_rate),
             currency=currency,
             completed=completed,
+            review_status=review.status,
+            reason_codes=review.reason_codes,
         )
         append_record(log_path, record)
         records.append(record)
