@@ -29,7 +29,7 @@ Run `wsl --shutdown` from PowerShell after saving `.wslconfig`.
 ```bash
 docker build -t raeasy-core:0.1.0 .
 docker run --rm -p 127.0.0.1:8000:8000 \
-  -e RAEASY_OLLAMA_HOST=http://docker.internal \
+  -e RAEASY_OLLAMA_HOST=http://host.docker.internal:11434 \
   -e RAEASY_HARDWARE_LABEL=docker-host \
   -e RAEASY_HOURLY_RATE=0.50 \
   raeasy-core:0.1.0

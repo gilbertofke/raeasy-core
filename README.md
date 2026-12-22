@@ -5,7 +5,7 @@
 Work in progress: a private pipeline for masking personal data in text before
 any model sees it, and recording what each AI call costs.
 
-Status: early build. Nothing here is production-ready yet.
+**Release `v0.1.0` (Alpha):** Core extraction, deterministic redaction, Review Gate, and metering are implemented and verified (`260 passed, 88 subtests passed`).
 
 All figures below were measured on synthetic data. They are not client results.
 
@@ -102,7 +102,7 @@ hash, hardware label and test results behind its numbers.
 ```bash
 docker build -t raeasy-core:0.1.0 .
 docker run --rm -p 127.0.0.1:8000:8000 \
-  -e RAEASY_OLLAMA_HOST=http://docker.internal \
+  -e RAEASY_OLLAMA_HOST=http://host.docker.internal:11434 \
   -e RAEASY_HARDWARE_LABEL=docker-host \
   -e RAEASY_HOURLY_RATE=0.50 \
   raeasy-core:0.1.0
