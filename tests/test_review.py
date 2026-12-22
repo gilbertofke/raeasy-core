@@ -140,3 +140,109 @@ def test_non_string_extraction_value_requires_review():
 
     assert result.status == "NEEDS_REVIEW"
     assert "MALFORMED_OUTPUT" in result.reason_codes
+
+
+def test_non_null_value_requires_evidence():
+    output = structurally_valid_output()
+    output["evidence"]["pain"] = None
+
+    result = evaluate_review(
+        json.dumps(output),
+        "The customer needs to reduce seat costs.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "UNSUPPORTED_QUOTE" in result.reason_codes
+
+
+def test_null_value_requires_null_evidence():
+    output = structurally_valid_output()
+    output["pain"] = None
+    output["evidence"]["pain"] = "The customer needs to reduce seat costs."
+
+    result = evaluate_review(
+        json.dumps(output),
+        "The customer needs to reduce seat costs.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "UNSUPPORTED_QUOTE" in result.reason_codes
+
+
+def test_evidence_quote_must_appear_verbatim_in_transcript():
+    output = structurally_valid_output()
+    output["pain"] = "seat_cost"
+    output["evidence"]["pain"] = "We need to reduce operating costs."
+
+    result = evaluate_review(
+        json.dumps(output),
+        "The customer needs to reduce seat costs.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "UNSUPPORTED_QUOTE" in result.reason_codes
+
+
+def test_evidence_quote_must_not_match_only_by_case():
+    output = structurally_valid_output()
+    output["pain"] = "seat_cost"
+    output["evidence"]["pain"] = "THE CUSTOMER NEEDS TO REDUCE SEAT COSTS."
+
+    result = evaluate_review(
+        json.dumps(output),
+        "The customer needs to reduce seat costs.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "UNSUPPORTED_QUOTE" in result.reason_codes
+
+
+def test_exact_evidence_quotes_allow_ready_result():
+    output = structurally_valid_output()
+    transcript = (
+        "The customer needs to reduce seat costs. "
+        "They have set aside about $50,000 for this."
+    )
+
+    output["pain"] = "seat_cost"
+    output["competitor"] = None
+    output["decision_maker_role"] = None
+    output["next_step"] = None
+
+    output["evidence"] = {
+        "pain": "The customer needs to reduce seat costs.",
+        "competitor": None,
+        "decision_maker_role": None,
+        "budget_amount": "They have set aside about $50,000 for this.",
+        "budget_currency": "They have set aside about $50,000 for this.",
+        "next_step": None,
+    }
+
+    result = evaluate_review(json.dumps(output), transcript)
+
+    assert result.status == "READY"
+    assert result.reason_codes == ()
+
+
+@pytest.mark.parametrize("quote", ["", "   ", "\t"])
+def test_empty_or_whitespace_evidence_requires_review(quote):
+    output = structurally_valid_output()
+    output["pain"] = "seat_cost"
+    output["competitor"] = None
+    output["decision_maker_role"] = None
+    output["budget_amount"] = None
+    output["budget_currency"] = None
+    output["next_step"] = None
+
+    output["evidence"] = {
+        field: None for field in FIELDS
+    }
+    output["evidence"]["pain"] = quote
+
+    result = evaluate_review(
+        json.dumps(output),
+        f"The customer needs to reduce seat costs.{quote}END",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "UNSUPPORTED_QUOTE" in result.reason_codes

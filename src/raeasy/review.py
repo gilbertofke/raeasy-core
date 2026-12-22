@@ -23,6 +23,7 @@ NEEDS_REVIEW = "NEEDS_REVIEW"
 
 MALFORMED_OUTPUT = "MALFORMED_OUTPUT"
 MISSING_FIELD = "MISSING_FIELD"
+UNSUPPORTED_QUOTE = "UNSUPPORTED_QUOTE"
 
 
 @dataclass(frozen=True)
@@ -68,5 +69,14 @@ def evaluate_review(raw_output: str, transcript: str) -> ReviewResult:
 
         if quote is not None and not isinstance(quote, str):
             return ReviewResult(NEEDS_REVIEW, (MALFORMED_OUTPUT,))
+
+        if (value is None) != (quote is None):
+            return ReviewResult(NEEDS_REVIEW, (UNSUPPORTED_QUOTE,))
+
+        if quote is not None and not quote.strip():
+            return ReviewResult(NEEDS_REVIEW, (UNSUPPORTED_QUOTE,))
+
+        if quote is not None and quote not in transcript:
+            return ReviewResult(NEEDS_REVIEW, (UNSUPPORTED_QUOTE,))
 
     return ReviewResult(READY, ())
