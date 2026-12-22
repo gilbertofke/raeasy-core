@@ -2,7 +2,7 @@
 
 [![Version](https://img.shields.io/badge/version-0.1.0-blue.svg)](CHANGELOG.md) [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml) [![License](https://img.shields.io/badge/license-Apache--2.0-green.svg)](LICENSE)
 
-Work in progress: a private pipeline for masking personal data in text before
+Deterministic controls around local AI extraction: pre-model PII masking, verbatim quote verification, Review Gate validation, and Decimal cost metering.
 any model sees it, and recording what each AI call costs.
 
 **Release `v0.1.0` (Alpha):** Core extraction, deterministic redaction, Review Gate, and metering are implemented and verified (`260 passed, 88 subtests passed`).
