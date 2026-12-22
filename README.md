@@ -7,6 +7,10 @@ Status: early build. Nothing here is production-ready yet.
 
 All figures below were measured on synthetic data. They are not client results.
 
+## Architecture
+
+![raeasy-core v0.1.0 architecture](docs/assets/architecture.jpeg)
+
 ## What it does
 
 - Masks structured identifiers (emails, phone numbers, national ID numbers,
