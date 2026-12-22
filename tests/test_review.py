@@ -246,3 +246,136 @@ def test_empty_or_whitespace_evidence_requires_review(quote):
 
     assert result.status == "NEEDS_REVIEW"
     assert "UNSUPPORTED_QUOTE" in result.reason_codes
+
+
+def make_budget_test_output():
+    output = structurally_valid_output()
+
+    for field in ("pain", "competitor", "decision_maker_role", "next_step"):
+        output[field] = None
+        output["evidence"][field] = None
+
+    return output
+
+
+@pytest.mark.parametrize(
+    "amount",
+    ["0", "-1", "-500.25", "NaN", "Infinity", "-Infinity", "abc", ""],
+)
+def test_invalid_budget_amount_requires_review(amount):
+    output = make_budget_test_output()
+    output["budget_amount"] = amount
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "INVALID_BUDGET" in result.reason_codes
+
+
+@pytest.mark.parametrize("amount", ["1", "50000", "50000.25", "0.01"])
+def test_positive_finite_budget_amount_is_valid(amount):
+    output = make_budget_test_output()
+    output["budget_amount"] = amount
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "READY"
+    assert result.reason_codes == ()
+
+
+@pytest.mark.parametrize(
+    ("amount", "currency"),
+    [
+        ("50000", None),
+        (None, "USD"),
+    ],
+)
+def test_incomplete_budget_pair_requires_review(amount, currency):
+    output = make_budget_test_output()
+    output["budget_amount"] = amount
+    output["budget_currency"] = currency
+    output["evidence"]["budget_amount"] = (
+        "We have set aside about $50,000 for this."
+        if amount is not None
+        else None
+    )
+    output["evidence"]["budget_currency"] = (
+        "We have set aside about $50,000 for this."
+        if currency is not None
+        else None
+    )
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "INVALID_BUDGET" in result.reason_codes
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [" 50000", "50000 ", "50_000", "50,000", "5e4", "+50000", ".50", "50000."],
+)
+def test_noncanonical_budget_amount_requires_review(amount):
+    output = make_budget_test_output()
+    output["budget_amount"] = amount
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "INVALID_BUDGET" in result.reason_codes
+
+
+@pytest.mark.parametrize(
+    "currency",
+    [
+        "KES", "USD", "EUR", "GBP", "AUD", "JPY",
+        "XAF", "XCD", "XCG", "XOF", "XPF", "ZWG",
+    ],
+)
+def test_supported_transaction_currency_is_valid(currency):
+    output = make_budget_test_output()
+    output["budget_currency"] = currency
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "READY"
+    assert result.reason_codes == ()
+
+
+@pytest.mark.parametrize(
+    "currency",
+    [
+        "BOV", "CHE", "CHW", "CLF", "COU", "MXV",
+        "USN", "UYI", "UYW", "XAD",
+        "XAG", "XAU", "XPD", "XPT",
+        "XBA", "XBB", "XBC", "XBD",
+        "XDR", "XSU", "XUA", "XTS", "XXX",
+        "BGN", "ABC", "usd", " USD ", "",
+    ],
+)
+def test_unsupported_transaction_currency_requires_review(currency):
+    output = make_budget_test_output()
+    output["budget_currency"] = currency
+
+    result = evaluate_review(
+        json.dumps(output),
+        "We have set aside about $50,000 for this.",
+    )
+
+    assert result.status == "NEEDS_REVIEW"
+    assert "INVALID_BUDGET" in result.reason_codes

@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
+from decimal import Decimal, InvalidOperation
 from dataclasses import dataclass
 from typing import Any
+
+from .currency_codes import SUPPORTED_CURRENCIES
 
 
 REQUIRED_FIELDS = (
@@ -24,6 +28,7 @@ NEEDS_REVIEW = "NEEDS_REVIEW"
 MALFORMED_OUTPUT = "MALFORMED_OUTPUT"
 MISSING_FIELD = "MISSING_FIELD"
 UNSUPPORTED_QUOTE = "UNSUPPORTED_QUOTE"
+INVALID_BUDGET = "INVALID_BUDGET"
 
 
 @dataclass(frozen=True)
@@ -33,11 +38,7 @@ class ReviewResult:
 
 
 def evaluate_review(raw_output: str, transcript: str) -> ReviewResult:
-    """Validate the JSON structure of a model response.
-
-    This initial implementation checks structure only. Value validation,
-    evidence matching and PII detection are separate review stages.
-    """
+    """Validate output structure, evidence quotes, and budget fields."""
     try:
         data: Any = json.loads(raw_output)
     except (TypeError, ValueError):
@@ -78,5 +79,26 @@ def evaluate_review(raw_output: str, transcript: str) -> ReviewResult:
 
         if quote is not None and quote not in transcript:
             return ReviewResult(NEEDS_REVIEW, (UNSUPPORTED_QUOTE,))
+
+    amount = data["budget_amount"]
+    currency = data["budget_currency"]
+
+    if (amount is None) != (currency is None):
+        return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
+
+    if amount is not None:
+        if currency not in SUPPORTED_CURRENCIES:
+            return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
+
+        if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", amount) is None:
+            return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
+
+        try:
+            parsed_amount = Decimal(amount)
+        except InvalidOperation:
+            return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
+
+        if not parsed_amount.is_finite() or parsed_amount <= Decimal("0"):
+            return ReviewResult(NEEDS_REVIEW, (INVALID_BUDGET,))
 
     return ReviewResult(READY, ())
